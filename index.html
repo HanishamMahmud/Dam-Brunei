@@ -198,7 +198,6 @@ function shown(){ // papan semasa, termasuk lompatan separuh jalan
   return b;
 }
 const options=()=>legal.filter(m=>path.every((x,i)=>m.p[i]===x));
-const HOP=600; // tempoh satu lompatan makan (ms)
 function draw(way,caps=[]){
   const b=shown(),el=$('board'),mine=!(mode==='ai'&&turn<0)&&!over;
   const at=path[path.length-1];
@@ -221,24 +220,6 @@ function draw(way,caps=[]){
     const at=i=>[((i&7)-(t&7))*size,((i>>3)-(t>>3))*size];
     if(p&&!caps.length){
       p.animate([{transform:tf(...at(way[0]),0,0,1)},{transform:tf(0,0,0,0,1)}],{duration:250,easing:'ease-out'});
-    }else if(p){ // melangkah 3D: angkat, terbang melepasi lawan, mendarat
-      const n=way.length-1,frames=[{transform:tf(...at(way[0]),0,0,1),offset:0}],shade='drop-shadow(0 22px 6px #000a)';
-      for(let k=0;k<n;k++){
-        const a=at(way[k]),z=at(way[k+1]),mx=(a[0]+z[0])/2,my=(a[1]+z[1])/2;
-        frames.push(
-          {transform:tf(...a,0,0,'1.2,.75'),offset:(k+.15)/n},
-          {transform:tf(mx,my,size*1.1,50,1.55),filter:shade,offset:(k+.5)/n},
-          {transform:tf(...z,0,-20,'1.25,.7'),offset:(k+.85)/n},
-          {transform:tf(...z,0,0,1),offset:(k+1)/n});
-      }
-      p.style.zIndex=4;
-      p.animate(frames,{duration:HOP*n,easing:'linear'});
-      caps.forEach((c,k)=>{ // buah dimakan terbalik lalu hilang
-        const g=document.createElement('div');
-        g.className='b '+(b[t]>0?'p2':'p1');
-        el.children[c].appendChild(g);
-        g.animate([{transform:'perspective(260px) rotateX(0) scale(1)',opacity:1},{transform:'perspective(260px) rotateX(70deg) translateY(-30%) scale(1.15)',opacity:1,offset:.4},{transform:'perspective(260px) rotateX(540deg) scale(.1)',opacity:0}],{duration:500,delay:HOP*(k+.5),fill:'both'}).onfinish=()=>g.remove();
-      });
     }
   }
   const names=mode==='ai'?['Anda (putih)','AI '+LEVELS[level]+' (merah)']:['Pemain putih','Pemain merah'];
@@ -276,7 +257,7 @@ function play(m){
   draw(way,caps);
   if(mode==='ai'&&turn<0&&!over){
     const g=gen;
-    setTimeout(()=>{if(g!==gen)return;play(choose())},450+HOP*caps.length);
+    setTimeout(()=>{if(g!==gen)return;play(choose())},450);
   }
 }
 
